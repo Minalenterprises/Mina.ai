@@ -91,7 +91,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Chevron, shibori, ogee, pinstripe and scallop patterns (library now 219)
 - [x] Greek key, Moroccan tile, red plaid, gold starburst and bamboo patterns (library now 224)
 - [x] Art deco scales, burgundy damask, polka grid, woven basket and floral chintz patterns (library now 229)
-- [ ] Next motif ideas: quilted diamonds, seigaiha waves, pineapple, tiny ditsy florals, mosaic
+- [x] Quilted diamonds, seigaiha waves, pineapples, tiny ditsy florals and mosaic tiles (library now 234)
+- [ ] Next motif ideas: art nouveau peacock, lotus, polka hearts, geo triangles, retro diner checks
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
