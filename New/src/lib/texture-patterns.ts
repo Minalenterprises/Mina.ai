@@ -64,6 +64,8 @@ export const PATTERNS: [id: string, name: string, category: string][] = [
   ['woven-basket', 'Woven basket', 'Geometric'], ['chintz-floral', 'Floral chintz', 'Floral'],
   ['quilted-diamonds', 'Quilted diamonds', 'Geometric'], ['seigaiha-waves', 'Seigaiha waves', 'Geometric'], ['pineapple-print', 'Pineapples', 'Fun'],
   ['ditsy-florals', 'Tiny ditsy florals', 'Floral'], ['mosaic-tiles', 'Mosaic tiles', 'Geometric'],
+  ['polka-hearts', 'Polka hearts', 'Fun'], ['geo-triangles', 'Geo triangles', 'Geometric'], ['diner-checks', 'Retro diner checks', 'Geometric'],
+  ['lotus-bloom', 'Lotus blooms', 'Floral'], ['peacock-feathers', 'Peacock feathers', 'Floral'],
   ...Object.entries(SOLIDS).map(([id, v]) => [id, v[0], 'Solid'] as [string, string, string]),
   ...Object.entries(GRADIENTS).map(([id, v]) => [id, v[0], id.startsWith('foil-') ? 'Foil' : id.startsWith('fest-') ? 'Festive' : 'Gradient'] as [string, string, string]),
 ]
@@ -237,6 +239,11 @@ export function paintPattern(ctx: CanvasRenderingContext2D, id: string, strength
     case 'pineapple-print': ctx.globalAlpha = a * .95; ctx.fillStyle = '#fff3c4'; ctx.fillRect(0, 0, 512, 512); scatter(9, (x, y) => { for (let i = -1; i <= 1; i++) leaf(x + i * 9, y - 36, 26, -Math.PI / 2 + i * .5, '#2e8b57', .95); dot(x, y, 24, '#f2b134', 1); polygon(x, y, 14, 4, Math.PI / 4, '#c98512', .6) }); break
     case 'ditsy-florals': ctx.globalAlpha = a * .95; ctx.fillStyle = '#fbf3f0'; ctx.fillRect(0, 0, 512, 512); scatter(60, (x, y) => flower(x, y, 11 + random() * 5, 5, ['#e86a8d', '#f2a65a', '#7aa6d6', '#b48ad6'], '#fff1a8')); scatter(40, (x, y) => leaf(x, y, 12, random() * TAU, '#7fae7a', .85)); break
     case 'mosaic-tiles': ctx.globalAlpha = a * .95; ctx.fillStyle = '#e8e4dc'; ctx.fillRect(0, 0, 512, 512); grid(32, (x, y) => { ctx.fillStyle = ['#2a9d8f', '#e9c46a', '#e76f51', '#264653', '#8ecae6'][Math.floor(random() * 5)]; ctx.fillRect(x - 14, y - 14, 28, 28) }); break
+    case 'polka-hearts': ctx.globalAlpha = a * .95; ctx.fillStyle = '#fff0f3'; ctx.fillRect(0, 0, 512, 512); grid(64, (x, y, r) => wrap(x + (r % 2 ? 32 : 0), y, 24, (px, py) => { col(r % 2 ? '#e63a5e' : '#ff8fa8', .95); ctx.beginPath(); ctx.moveTo(px, py + 14); ctx.bezierCurveTo(px - 24, py - 2, px - 12, py - 20, px, py - 7); ctx.bezierCurveTo(px + 12, py - 20, px + 24, py - 2, px, py + 14); ctx.fill() })); break
+    case 'geo-triangles': ctx.globalAlpha = a * .95; ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, 512, 512); grid(64, (x, y, r, c) => { polygon(x, y + 6, 34, 3, -Math.PI / 2, ['#2a9d8f', '#e9c46a', '#e76f51', '#264653'][(r * 3 + c) % 4], .95); if ((r + c) % 3 === 0) polygon(x, y + 12, 16, 3, Math.PI / 2, '#f4efe6', .95) }); break
+    case 'diner-checks': ctx.globalAlpha = a * .95; ctx.fillStyle = '#fdf7ec'; ctx.fillRect(0, 0, 512, 512); for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) { if ((r + c) % 2 === 0) { ctx.fillStyle = '#d8333c'; ctx.fillRect(c * 32, r * 32, 32, 32) } else if (r % 4 === 1 && c % 4 === 0) { ctx.fillStyle = '#2aa5a0'; ctx.fillRect(c * 32 + 8, r * 32 + 8, 16, 16) } } break
+    case 'lotus-bloom': ctx.globalAlpha = a * .95; ctx.fillStyle = '#e6f2ee'; ctx.fillRect(0, 0, 512, 512); scatter(8, (x, y) => { leaf(x, y + 14, 36, 0, '#4f9a78', .9); petals(x, y, 34, 8, '#f3a6c0', 0); petals(x, y, 22, 8, '#f8cddd', TAU / 16); dot(x, y, 6, '#f2c230') }); scatter(16, (x, y) => dot(x, y, 3, '#ffffff', .8)); break
+    case 'peacock-feathers': ctx.globalAlpha = a * .95; ctx.fillStyle = '#0f3b4d'; ctx.fillRect(0, 0, 512, 512); grid(128, (x, y, r) => { const cx = x + (r % 2 ? 40 : 0), cy = y; dot(cx, cy, 44, '#1c8a7c'); dot(cx, cy, 34, '#c9a227'); dot(cx, cy, 25, '#2563a8'); dot(cx, cy, 14, '#1c8a7c'); dot(cx, cy, 7, '#0f3b4d') }); break
     case 'autumn-leaves': scatter(30, (x, y) => leaf(x, y, 34 + random() * 20, random() * TAU, pick(PALETTES.autumn), .88)); break
     case 'night-sky': ctx.globalAlpha = a * .85; ctx.fillStyle = '#1b2a4a'; ctx.fillRect(0, 0, 512, 512); scatter(120, (x, y) => dot(x, y, .8 + random() * 2, '#fff7d6', .95)); scatter(14, (x, y) => polygon(x, y, 8, 4, Math.PI / 4, '#ffe9a8', .95)); break
   }
