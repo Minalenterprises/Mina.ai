@@ -93,7 +93,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Art deco scales, burgundy damask, polka grid, woven basket and floral chintz patterns (library now 229)
 - [x] Quilted diamonds, seigaiha waves, pineapples, tiny ditsy florals and mosaic tiles (library now 234)
 - [x] Polka hearts, geo triangles, retro diner checks, lotus blooms and peacock feathers (library now 239)
-- [ ] Next motif ideas: Aztec stripes, retro rainbow, holly and berries, sunflowers, cherry blossoms, Persian rug medallions
+- [x] Aztec stripes, retro rainbows, holly and berries, sunflowers and cherry blossoms (library now 244)
+- [ ] Next motif ideas: Persian rug medallions, strawberries, stars and moons, western bandana, vintage maps, polka dot ribbons
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
