@@ -96,7 +96,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Aztec stripes, retro rainbows, holly and berries, sunflowers and cherry blossoms (library now 244)
 - [x] Strawberries, stars and moons, western bandana, vintage map and polka dot ribbons (library now 249)
 - [x] Persian rug medallions, mermaid scales, retro floral wallpaper, comic halftone dots and football pitch patterns (library now 254)
-- [ ] Next motif ideas: zodiac signs, Japanese koi, art deco skyline, retro diner, nautical rope and anchors, folk art birds
+- [x] Zodiac constellations, Japanese koi pond, nautical rope and anchors, folk art birds and art deco skyline patterns (library now 259)
+- [ ] Next motif ideas: retro diner, Scandinavian folk florals, Day of the Dead, safari animals, vintage postage stamps, mehndi henna
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
