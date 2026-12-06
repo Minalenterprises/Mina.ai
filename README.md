@@ -97,7 +97,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Strawberries, stars and moons, western bandana, vintage map and polka dot ribbons (library now 249)
 - [x] Persian rug medallions, mermaid scales, retro floral wallpaper, comic halftone dots and football pitch patterns (library now 254)
 - [x] Zodiac constellations, Japanese koi pond, nautical rope and anchors, folk art birds and art deco skyline patterns (library now 259)
-- [ ] Next motif ideas: retro diner, Scandinavian folk florals, Day of the Dead, safari animals, vintage postage stamps, mehndi henna
+- [x] Scandinavian folk florals, Day of the Dead sugar skulls, safari giraffe spots, vintage postage stamps and mehndi henna patterns (library now 264)
+- [ ] Next motif ideas: retro diner jukebox, Ankara wax print, Delft blue tiles, vintage playing cards, candy canes, ramadan moon lanterns pack 2
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
