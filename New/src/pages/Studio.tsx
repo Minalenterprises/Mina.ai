@@ -10,7 +10,6 @@ import {
   ChevronDown,
   Box,
   FileText,
-  Paperclip,
   RotateCcw,
   Rotate3D,
   Layers3,
@@ -22,11 +21,10 @@ import {
   Sliders,
   Scissors,
   ShoppingBag,
-  Loader2,
   Code2,
   Play,
   Terminal,
-  X, Square, Undo2, Redo2, Type, Paintbrush, WandSparkles,
+  X, Undo2, Redo2, Type, Paintbrush, WandSparkles,
   Image as ImageIcon,
 } from 'lucide-react'
 import { Header } from '../components/Header'
@@ -35,6 +33,7 @@ import { BlankProject } from '../components/BlankProject'
 import { BuildView, type BuildPhase, type Shot } from '../components/BuildView'
 import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
+import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { SceneStage } from '../components/SceneStage'
 import { PlanEditor, downloadPlan } from '../components/PlanEditor'
 import { OrderModal } from '../components/OrderModal'
@@ -312,7 +311,8 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const baselineRef = useRef<Design | null>(null)
   const supersededRef = useRef(false)
   const magicStartedRef = useRef(false)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const composerRef = useRef<ChatComposerHandle>(null)
+  const [hasText, setHasText] = useState(() => !!(initialDesign.chatStep === 0 ? initialDesign.brief : '').trim())
   // Streaming text and live design edits arrive in bursts; apply at most once per frame.
   const pushStreamText = useFrameThrottle(setStreamText)
   const pushDesign = useFrameThrottle((next: Design) => setDesign(current => ({ ...next, messages: current.messages })))
@@ -402,7 +402,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     return shots
   }
 
-  const send = async (text = input, mode: 'chat' | 'magic' = 'chat') => {
+  const send = async (text = composerRef.current?.getText() ?? input, mode: 'chat' | 'magic' = 'chat') => {
     const value = text.trim()
     if (!value || uploading) return
     if (!isConfigured()) { notify('Finish setting up your AI provider in Admin → Settings to use the design assistant.', 'info'); return }
@@ -424,6 +424,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     const currentMessages: Design['messages'] = [...design.messages, userMessage]
     setDesign(current => ({ ...(superseding ? { ...baseline, messages: current.messages } : current), messages: [...current.messages, userMessage] }))
     setInput('')
+    composerRef.current?.setText('')
     setMagicMode(false)
     setThinking(true)
     setProgress(mode === 'magic' ? 'Reading your idea…' : 'Thinking…')
@@ -498,10 +499,20 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const sendRef = useRef(send)
   useEffect(() => { sendRef.current = send })
 
-  const magicBuild = (sentence = input) => {
-    if (!sentence.trim()) { setMagicMode(true); textareaRef.current?.focus(); return }
+  const magicBuild = (sentence = composerRef.current?.getText() ?? input) => {
+    if (!sentence.trim()) { setMagicMode(true); composerRef.current?.focus(); return }
     void send(sentence, 'magic')
   }
+  // Stable handlers so the memoized composer does not re-render with the page.
+  const submitDraft = useCallback((text: string, mode: 'chat' | 'magic') => { void sendRef.current(text, mode) }, [])
+  const stopRequest = useCallback(() => requestRef.current?.abort(), [])
+  const pickFile = useCallback(() => fileRef.current?.click(), [])
+  const magicFromBox = useCallback(() => {
+    const text = composerRef.current?.getText() ?? ''
+    if (!text.trim()) { setMagicMode(true); composerRef.current?.focus(); return }
+    void sendRef.current(text, 'magic')
+  }, [])
+  const escapeMagic = useCallback(() => setMagicMode(false), [])
 
 
   const applyLibrary = (updates: Partial<Design>, label: string, t?: Template) => {
@@ -832,7 +843,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
                 <p>Describe it in a sentence. I'll plan the structure, board and finish, then build it in 3D.</p>
                 <div className="sx-ideas">
                   {['A rigid gift box for a silver spoon', 'A kraft mailer for candles', 'A tall tea canister, matte navy'].map(idea => (
-                    <button key={idea} onClick={() => aiActive ? send(idea) : setInput(idea)}><span>{idea}</span><ArrowUp size={14} /></button>
+                    <button key={idea} onClick={() => aiActive ? send(idea) : composerRef.current?.setText(idea)}><span>{idea}</span><ArrowUp size={14} /></button>
                   ))}
                 </div>
               </div>
@@ -900,15 +911,15 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             {/* Chat Compose Box */}
             <div className="chat-compose-area">
               {!thinking && aiActive && design.chatStep === 0 && !magicMode && (
-                <button type="button" className="magic-build-card" onClick={() => magicBuild(input || design.brief)}>
+                <button type="button" className="magic-build-card" onClick={() => magicBuild(composerRef.current?.getText() || design.brief)}>
                   <span><WandSparkles size={16} /></span>
-                  <div><strong>Magic Build</strong><small>{(input || design.brief).trim() ? 'Build the whole package from your idea: shape, size, materials, colours, type and artwork.' : 'Describe your product in one sentence and watch it build live.'}</small></div>
+                  <div><strong>Magic Build</strong><small>{(hasText || design.brief.trim()) ? 'Build the whole package from your idea: shape, size, materials, colours, type and artwork.' : 'Describe your product in one sentence and watch it build live.'}</small></div>
                   <ArrowRight size={14} />
                 </button>
               )}
               {!thinking && design.messages.length > 1 && (
                 <div className="chat-suggestions">
-                  <button type="button" className={`magic-chip ${magicMode ? 'active' : ''}`} aria-pressed={magicMode} onClick={() => input.trim() ? magicBuild(input) : setMagicMode(on => !on)}>
+                  <button type="button" className={`magic-chip ${magicMode ? 'active' : ''}`} aria-pressed={magicMode} onClick={() => hasText ? magicBuild() : setMagicMode(on => !on)}>
                     <WandSparkles size={12} /> Magic Build
                   </button>
                   {['Improve the typography', 'Explore a new structure', 'Review this design'].map(suggestion => (
@@ -920,67 +931,20 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
                 </div>
               )}
 
-              <form
-                className={`studio-compose ${thinking ? 'is-thinking' : ''} ${magicMode ? 'is-magic' : ''}`}
-                onSubmit={e => {
-                  e.preventDefault()
-                  void send(input, magicMode ? 'magic' : 'chat')
-                }}
-              >
-                <textarea
-                  ref={textareaRef}
-                  aria-label={magicMode ? 'Describe your product for Magic Build' : 'Message minal about your product'}
-                  placeholder={
-                    !aiActive
-                      ? 'Connect AI in Settings, or use the design editors…'
-                      : magicMode
-                        ? 'One sentence, e.g. "matte black luxury perfume box with gold foil logo"'
-                        : 'Say anything: "make a hexagonal box", "remove the top", "shopping bag with handles"…'
-                  }
-                  value={input}
-                  onChange={e => setInput(e.target.value)}
-                  maxLength={2000}
-                  rows={2}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault()
-                      void send(input, magicMode ? 'magic' : 'chat')
-                    }
-                    if (e.key === 'Escape' && magicMode) setMagicMode(false)
-                  }}
-                />
-                <div>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label="Upload a reference image"
-                    title="Upload a reference image"
-                    disabled={uploading || thinking}
-                    onClick={() => fileRef.current?.click()}
-                  >
-                    {uploading ? <Loader2 size={18} className="spin" /> : <Paperclip size={18} />}
-                  </button>
-                  <button
-                    type="button"
-                    className={`icon-button magic-button ${magicMode ? 'active' : ''}`}
-                    aria-label="Magic Build: build the whole package from one sentence"
-                    title="Magic Build: build the whole package from one sentence"
-                    disabled={!aiActive || uploading}
-                    onClick={() => magicBuild()}
-                  >
-                    <WandSparkles size={17} />
-                  </button>
-                  <button
-                    type={thinking ? "button" : "submit"}
-                    onClick={thinking ? () => requestRef.current?.abort() : undefined}
-                    className="send-button"
-                    aria-label={thinking ? "Stop AI request" : "Send message"}
-                    disabled={thinking ? false : !input.trim() || !aiActive || uploading}
-                  >
-                    {thinking ? <Square size={15} /> : <ArrowUp size={18} />}
-                  </button>
-                </div>
-              </form>
+              <ChatComposer
+                ref={composerRef}
+                initial={input}
+                aiActive={aiActive}
+                thinking={thinking}
+                magicMode={magicMode}
+                uploading={uploading}
+                onSubmit={submitDraft}
+                onStop={stopRequest}
+                onPickFile={pickFile}
+                onMagic={magicFromBox}
+                onEscapeMagic={escapeMagic}
+                onHasText={setHasText}
+              />
               <input
                 className="visually-hidden"
                 type="file"
