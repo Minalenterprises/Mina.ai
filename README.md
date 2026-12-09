@@ -100,7 +100,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Zodiac constellations, Japanese koi pond, nautical rope and anchors, folk art birds and art deco skyline patterns (library now 259)
 - [x] Scandinavian folk florals, Day of the Dead sugar skulls, safari giraffe spots, vintage postage stamps and mehndi henna patterns (library now 264)
 - [x] Ankara wax print, Delft blue tiles, vintage playing cards, candy canes and retro diner jukebox patterns (library now 269)
-- [ ] Next motif ideas: ramadan moon lanterns pack 2, Hawaiian hibiscus, vintage travel posters, circuit board, bees and honeycomb, mushrooms and ferns
+- [x] Hawaiian hibiscus, circuit board, bees and honeycomb, mushrooms and ferns and Ramadan moon lanterns patterns (library now 274)
+- [ ] Next motif ideas: vintage travel posters, Japanese cherry koi pack 2, retro space age, vintage bicycles, tea party, desert cacti
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
