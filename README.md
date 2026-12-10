@@ -59,7 +59,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
   - [x] Lint-clean render code: no state updates inside effects or impure calls during render (fewer cascading re-renders)
   - [x] The 3D scene is memoized so typing in chat no longer re-renders it
   - [x] Chat composer moved into its own memoized panel: typing no longer re-renders the whole Studio page
-  - [ ] Keep splitting the Studio page into memoized panels (message list, top bar, export menu next)
+  - [x] Chat message list moved into its own memoized component: streaming replies and palette changes no longer re-render every past message
+  - [ ] Keep splitting the Studio page into memoized panels (top bar and export menu next)
   - [x] Lower the render resolution while orbiting and restore full sharpness when the model is still
   - [x] Load the 75 kB font manifest only when the first font is needed (already lazy)
 - [x] Smooth, instant switching between pages, shapes and projects (no long loading): the Studio and its 3D engine are prefetched while the browser is idle and on link hover, and the page-exit animation is twice as fast
@@ -101,7 +102,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Scandinavian folk florals, Day of the Dead sugar skulls, safari giraffe spots, vintage postage stamps and mehndi henna patterns (library now 264)
 - [x] Ankara wax print, Delft blue tiles, vintage playing cards, candy canes and retro diner jukebox patterns (library now 269)
 - [x] Hawaiian hibiscus, circuit board, bees and honeycomb, mushrooms and ferns and Ramadan moon lanterns patterns (library now 274)
-- [ ] Next motif ideas: vintage travel posters, Japanese cherry koi pack 2, retro space age, vintage bicycles, tea party, desert cacti
+- [x] Desert cacti, vintage tea party, retro space age, vintage bicycles and travel-poster sunburst patterns (library now 279)
+- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage trains, seaside beach huts, retro cameras, garden herbs, art deco peacocks
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
