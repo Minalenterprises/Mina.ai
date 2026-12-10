@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
-  CheckCheck,
   ChevronDown,
   Box,
   FileText,
@@ -34,6 +33,7 @@ import { BuildView, type BuildPhase, type Shot } from '../components/BuildView'
 import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
+import { ChatMessages } from '../components/ChatMessages'
 import { SceneStage } from '../components/SceneStage'
 import { PlanEditor, downloadPlan } from '../components/PlanEditor'
 import { OrderModal } from '../components/OrderModal'
@@ -770,6 +770,15 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     void Promise.resolve().then(() => { setBuild('shooting'); return captureShots() }).then(list => { setShots(list); setBuild(list.length ? 'gallery' : 'off') })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thinking, build])
+  const retrySendRef = useRef(send)
+  const messagesStateRef = useRef(design.messages)
+  useEffect(() => { retrySendRef.current = send; messagesStateRef.current = design.messages })
+  const retryMessage = useCallback((messageId: string) => {
+    const all = messagesStateRef.current
+    const index = all.findIndex(item => item.id === messageId)
+    const previous = all.slice(0, index).reverse().find(item => item.role === 'user')
+    if (previous) void retrySendRef.current(previous.text, previous.magic ? 'magic' : 'chat')
+  }, [])
   const lastError = [...design.messages].reverse().find(m => m.role === 'assistant')?.text
 
   const isBlank = !started && !thinking && !design.messages.some(m => m.role === 'user')
@@ -851,31 +860,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             {!aiActive && <div className="ai-connect-notice"><strong>Connect your AI designer</strong><p>Add a Google Gemini, OpenAI, Claude or OpenRouter key to turn on the design tools. You can still edit everything by hand.</p><Link to="/admin?tab=settings">Open AI settings <ArrowRight size={13} /></Link></div>}
 
             <div className={`studio-messages ${design.messages.length <= 1 && !thinking ? 'sx-hide' : ''}`} ref={messagesRef} role="log" aria-label="Design conversation" aria-live="polite">
-              {design.messages.map(message => (
-                <motion.div
-                  key={message.id}
-                  className={`studio-message message-${message.role}`}
-                  initial={{ opacity: 0, y: 7 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  {message.role === 'assistant' && (
-                    <span className="message-avatar">
-                      <MinalMark size={14} />
-                    </span>
-                  )}
-                  <div>
-                    {message.image && (
-                      <img className="reference-preview" src={message.image} alt="Uploaded design reference" />
-                    )}
-                    {message.magic && <span className="magic-tag"><WandSparkles size={11} /> Magic Build</span>}
-                    {message.text && <p>{message.text}</p>}
-                    {message.role === 'assistant' && !message.error && (() => { const summary = message.summary || changeSummary(message.tools); return summary ? <span className="change-summary"><Check size={11} /> {summary}</span> : null })()}
-                    {!!message.shots?.length && <div className="design-shots">{message.shots.map(shot => <button key={shot.label} type="button" onClick={() => setLightbox(shot)} aria-label={`Open ${shot.label.toLowerCase()} view larger`}><img src={shot.image} alt={`${design.name} — ${shot.label.toLowerCase()} view`} loading="lazy" /><span>{shot.label}</span></button>)}</div>}
-                    {message.error && !thinking && <button className="retry-ai" onClick={() => { const previous = design.messages.slice(0, design.messages.indexOf(message)).reverse().find(item => item.role === 'user'); if (previous) void send(previous.text, previous.magic ? 'magic' : 'chat') }}>Retry request <RotateCcw size={12} /></button>}
-                    {message.role === 'user' && <CheckCheck size={12} className="message-tick" />}
-                  </div>
-                </motion.div>
-              ))}
+              <ChatMessages messages={design.messages} designName={design.name} canRetry={!thinking} onRetry={retryMessage} onOpenShot={setLightbox} />
 
               {thinking && (
                 <div className="studio-message message-assistant">
