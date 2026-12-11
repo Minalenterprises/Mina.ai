@@ -2,28 +2,23 @@ import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUp,
   Check,
-  ChevronDown,
   Box,
-  FileText,
   RotateCcw,
   Rotate3D,
-  Layers3,
   Download,
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
-  ImagePlus,
   Sliders,
   Scissors,
   ShoppingBag,
   Code2,
   Play,
   Terminal,
-  X, Undo2, Redo2, Type, Paintbrush, WandSparkles,
+  X, Type, Paintbrush, WandSparkles,
   Image as ImageIcon,
 } from 'lucide-react'
 import { Header } from '../components/Header'
@@ -34,6 +29,8 @@ import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
+import { StudioTopBar } from '../components/StudioTopBar'
+import { ExportMenu, type ExportHandlers } from '../components/ExportMenu'
 import { SceneStage } from '../components/SceneStage'
 import { PlanEditor, downloadPlan } from '../components/PlanEditor'
 import { OrderModal } from '../components/OrderModal'
@@ -286,7 +283,6 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const [showTemplates, setShowTemplates] = useState(false)
   const [showCode, setShowCode] = useState(false)
   const [codeDraft, setCodeDraft] = useState(design.customCode || '')
-  const [downloadMenu, setDownloadMenu] = useState(false)
   const aiActive = isConfigured()
   const providerName = aiActive ? getProviderName(loadSettings()) : ''
   const [progress, setProgress] = useState('')
@@ -355,6 +351,10 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     setDesign({ ...snapshot, messages: design.messages, updatedAt: new Date().toISOString() })
     notify(direction === 'undo' ? 'Previous design restored' : 'Change restored')
   }
+
+  const restoreRef = useRef(restore)
+  const exportRef = useRef<ExportHandlers | null>(null)
+  const onRestore = useCallback((direction: 'undo' | 'redo') => restoreRef.current(direction), [])
 
   /** Waits until the live 3D canvas shows exactly this design, camera and lid state. */
   const waitForCanvas = async (next: Design, signal: AbortSignal, relaxed = false) => {
@@ -608,7 +608,6 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   }
 
   const exportCdr = async () => {
-    setDownloadMenu(false)
     notify('Building the editable CorelDRAW artwork…')
     let result: Awaited<ReturnType<typeof editableSvg>> | undefined
     try {
@@ -633,7 +632,6 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     try {
       const { exportToDxf } = await import('../lib/dxf-export')
       downloadFile(exportToDxf(design), `${safeName(design.name)}-dieline.dxf`, 'application/dxf')
-      setDownloadMenu(false)
       notify('Dimensioned CAD geometry downloaded (cut, crease, perforation, dimensions).')
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Could not generate .dxf file', 'info')
@@ -641,7 +639,6 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   }
 
   const exportSvg = async () => {
-    setDownloadMenu(false)
     try {
       const result = await editableSvg()
       downloadFile(result.svg, `${safeName(design.name)}-editable.svg`, 'image/svg+xml')
@@ -650,7 +647,6 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   }
 
   const exportFlatPng = async () => {
-    setDownloadMenu(false)
     try {
       const { canvas, dpi } = await rasterizeFlat(300, 8000)
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('PNG export failed.')), 'image/png'))
@@ -661,7 +657,6 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   }
 
   const exportPdf = async () => {
-    setDownloadMenu(false)
     notify('Rendering the 300 dpi print proof…')
     try {
       // Artwork (incl. bleed) is raster; die lines, marks and dimensions are re-drawn as CMYK vectors on PDF layers.
@@ -685,10 +680,18 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     a.href = canvas.toDataURL('image/png')
     a.download = `${safeName(design.name)}-3d-preview.png`
     a.click()
-    setDownloadMenu(false)
     notify('Your 3D preview is downloaded.')
   }
 
+
+  useEffect(() => {
+    restoreRef.current = restore
+    exportRef.current = {
+      cdr: exportCdr, pdf: exportPdf, dxf: exportDxf, svg: exportSvg, flatPng: exportFlatPng, png: exportPng,
+      json: () => downloadFile(JSON.stringify(design, null, 2), `${safeName(design.name)}-design.json`, 'application/json'),
+      plan: () => downloadPlan(design),
+    }
+  })
 
   const startBuild = (text: string, agent = false) => {
     setBuildPrompt(text); setBuildAgent(agent); buildRetried.current = false; setShots([]); setView('3d'); setBuild('building'); buildRef.current = true; sawThinking.current = false
@@ -802,24 +805,8 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
       )}</AnimatePresence>
       <Header workspace />
 
-      {/* Slim top bar */}
-      <div className="studio-topbar sx-bar">
-        <div className="project-breadcrumb">
-          <Link to="/projects" aria-label="Back to projects" className="sx-back"><ArrowLeft size={16} /></Link>
-          <span className="project-title-live">{design.name}</span>
-          <span className="sx-status">{design.status}</span>
-        </div>
-        <div className="sx-seg" role="tablist" aria-label="Preview mode">
-          <span className="sx-seg-thumb" style={{ transform: `translateX(${view === '3d' ? 0 : 100}%)` }} />
-          <button role="tab" aria-selected={view === '3d'} className={view === '3d' ? 'on' : ''} onClick={() => setView('3d')}><Box size={14} /> 3D</button>
-          <button role="tab" aria-selected={view === '2d'} className={view === '2d' ? 'on' : ''} onClick={() => setView('2d')}><Layers3 size={14} /> Dieline</button>
-        </div>
-        <div className="sx-bar-right">
-          <button className="sx-icon" aria-label="Undo design change" title="Undo" disabled={!undo.length || thinking} onClick={() => restore('undo')}><Undo2 size={15} /></button>
-          <button className="sx-icon" aria-label="Redo design change" title="Redo" disabled={!redo.length || thinking} onClick={() => restore('redo')}><Redo2 size={15} /></button>
-          <span className={`sx-sync ${!storageAvailable ? 'warn' : ''} ${thinking ? 'busy' : ''}`} title={storageAvailable ? 'Every change saves instantly' : 'Browser storage is full'}><i />{thinking ? 'Generating' : storageAvailable ? 'Saved' : 'Storage full'}</span>
-        </div>
-      </div>
+      <StudioTopBar name={design.name} status={design.status} view={view} onView={setView} canUndo={undo.length > 0} canRedo={redo.length > 0}
+        busy={thinking} storageAvailable={storageAvailable} onRestore={onRestore} />
 
       {/* Floating tool dock */}
       <nav className="sx-dock" inert={thinking} aria-label="Design tools">
@@ -1068,42 +1055,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             <details className="design-detail-panel"><summary>Design details & product information</summary><dl><div><dt>Print</dt><dd>{printedText(design)}</dd></div><div><dt>Typeface</dt><dd>{getTypography(design).fontFamily} · {getTypography(design).fontWeight}</dd></div><div><dt>Surface</dt><dd>{TEXTURES.find(texture => texture.id === getSurface(design).texture)?.name || 'Smooth'} · {getSurface(design).scale}×</dd></div><div><dt>Printed artwork</dt><dd>{design.artwork?.enabled ? `${design.artwork.name || 'Custom print'}; ${design.artwork.layers?.length || 0} motifs; ${design.artwork.tileSize || 80} mm repeat${design.artwork.image ? '; image artwork included' : ''}` : 'None'}</dd></div><div><dt>Structure</dt><dd>{design.structure || 'standard'} · {design.openTop ? 'No lid' : 'With lid'} · {design.hasHandles ? 'Rope handles' : 'No handles'}</dd></div><div><dt>Inside / accent</dt><dd>{design.innerColor || 'Coordinated lining'} / {design.accentColor || 'Coordinated accent'}</dd></div><div><dt>Accessories</dt><dd>{design.modelParts?.map(part => part.name).join(', ') || 'None'}</dd></div>{Object.entries(getProductInfo(design)).filter(([key, value]) => typeof value === 'string' && value && key !== 'placement').map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{String(value)}</dd></div>)}</dl><button className="button button-outline button-sm" onClick={() => setShowSurface(true)}>Edit textures & information</button></details>
             {/* Bottom Actions */}
             <div className="design-bottom-actions">
-              <div className="download-container">
-                <button
-                  className="button button-outline"
-                  onClick={() => setDownloadMenu(!downloadMenu)}
-                  aria-expanded={downloadMenu}
-                >
-                  <Download size={16} /> Export <ChevronDown size={15} />
-                </button>
-                {downloadMenu && (
-                  <div className="download-menu">
-                    <button onClick={exportCdr}>
-                      <Layers3 size={15} /> CorelDRAW, fully editable (.cdr / package)
-                    </button>
-                    <button onClick={exportPdf}><FileText size={15} /> Print-proof PDF (300 dpi + vector die lines)</button>
-                    <button onClick={exportDxf}>
-                      <FileText size={15} /> AutoCAD / Laser Die (.dxf)
-                    </button>
-                    <button onClick={exportSvg}>
-                      <Layers3 size={15} /> Editable vector SVG (live text, layers)
-                    </button>
-                    <button onClick={exportFlatPng}><ImagePlus size={15} /> Full 2D design image (300 dpi .png)</button>
-                    <button onClick={() => { downloadFile(JSON.stringify(design, null, 2), `${safeName(design.name)}-design.json`, 'application/json'); setDownloadMenu(false) }}><FileText size={15} /> Editable project backup (.json)</button>
-                    <button
-                      onClick={() => {
-                        downloadPlan(design)
-                        setDownloadMenu(false)
-                      }}
-                    >
-                      <FileText size={15} /> Product plan (.txt)
-                    </button>
-                    <button onClick={exportPng}>
-                      <ImagePlus size={15} /> 3D render screenshot (.png)
-                    </button>
-                  </div>
-                )}
-              </div>
+              <ExportMenu handlers={exportRef} />
 
               <button className="button button-lime" onClick={() => setOrder(true)}>
                 <PackageCheck size={17} /> Order this design <ArrowUpRightIcon />

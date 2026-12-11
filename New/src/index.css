@@ -2944,3 +2944,8 @@ body:has(.bp) .launcher-label { display: none }
 @keyframes spin { to { transform: rotate(360deg) } }
 body:has(.auth) .support-launcher, body:has(.auth) .launcher-label { display: none !important }
 @media (max-width: 900px) { .auth { grid-template-columns: 1fr } .auth-art { display: none } .auth-panel { padding-top: 80px } }
+
+/* Studio polish: themed details panel (was always white) and room under the page so the floating tool dock never covers Export / Order */
+.design-detail-panel { background: var(--surface); color: var(--ink) }
+.design-disclaimer { padding-bottom: 110px }
+.download-menu { max-height: min(70vh, 460px); overflow-y: auto }
