@@ -60,11 +60,14 @@ Planned work, in rough priority order. Items get checked off as they ship.
   - [x] The 3D scene is memoized so typing in chat no longer re-renders it
   - [x] Chat composer moved into its own memoized panel: typing no longer re-renders the whole Studio page
   - [x] Chat message list moved into its own memoized component: streaming replies and palette changes no longer re-render every past message
-  - [ ] Keep splitting the Studio page into memoized panels (top bar and export menu next)
+  - [x] Top bar and Export menu moved into their own memoized components (the menu owns its open state, closes on outside click / Escape)
+  - [ ] Keep splitting the Studio page into memoized panels (tool dock, 3D toolbar and drawers next)
   - [x] Lower the render resolution while orbiting and restore full sharpness when the model is still
   - [x] Load the 75 kB font manifest only when the first font is needed (already lazy)
 - [x] Smooth, instant switching between pages, shapes and projects (no long loading): the Studio and its 3D engine are prefetched while the browser is idle and on link hover, and the page-exit animation is twice as fast
 - [ ] Fix UI bugs across the website (layout glitches, broken states, mobile issues)
+  - [x] Studio: the floating tool dock no longer covers Export / Order, and the design-details panel follows the theme (was white in dark mode)
+  - [ ] Check Home, Projects, Admin and the editor drawers at mobile widths (390 px) and in light mode
 - [x] Remove third-party session-recording / tracking scripts from `New/index.html` and fix the light `theme-color` (the browser bar now matches dark mode from the first paint)
 - [x] Fix the build progress bar starting at 100% on a second build, and the `check:ai` test that still expected unknown texture names to fail
 - [ ] Visual QA pass on Home, Projects, Studio, Admin and all editor drawers
