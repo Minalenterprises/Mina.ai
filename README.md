@@ -106,7 +106,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Ankara wax print, Delft blue tiles, vintage playing cards, candy canes and retro diner jukebox patterns (library now 269)
 - [x] Hawaiian hibiscus, circuit board, bees and honeycomb, mushrooms and ferns and Ramadan moon lanterns patterns (library now 274)
 - [x] Desert cacti, vintage tea party, retro space age, vintage bicycles and travel-poster sunburst patterns (library now 279)
-- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage trains, seaside beach huts, retro cameras, garden herbs, art deco peacocks
+- [x] Vintage trains, seaside beach huts, retro cameras, garden herbs and art deco peacocks patterns (library now 284)
+- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage cars, lighthouses, retro radios, wildflower meadow, art deco fans pack 2
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
