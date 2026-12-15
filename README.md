@@ -109,7 +109,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Vintage trains, seaside beach huts, retro cameras, garden herbs and art deco peacocks patterns (library now 284)
 - [x] Vintage cars, lighthouses, retro radios, wildflower meadow and teal art deco fans patterns (library now 289)
 - [x] Vintage typewriters, hot air balloons, retro telephones, seashell collection and sewing notions patterns (library now 294)
-- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage sewing machines, ice cream cones, retro TVs, garden gnomes, paper kites
+- [x] Ice cream cones, retro TVs, garden gnomes, paper kites and vintage sewing machines patterns (library now 299)
+- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage record players, owls, pixel hearts, teapots, retro lunchboxes
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
