@@ -111,7 +111,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Vintage typewriters, hot air balloons, retro telephones, seashell collection and sewing notions patterns (library now 294)
 - [x] Ice cream cones, retro TVs, garden gnomes, paper kites and vintage sewing machines patterns (library now 299)
 - [x] Night owls, teapots, retro lunchboxes, vintage record players and pixel hearts patterns (library now 304)
-- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage clocks, rubber ducks, pixel stars, birdhouses, vintage cameras 2
+- [x] Vintage clocks, rubber ducks, pixel stars, birdhouses and vintage box cameras patterns (library now 309)
+- [ ] Next motif ideas: Japanese cherry koi pack 2, retro arcade, wind chimes, vintage keys, paper boats, tiny cacti pots
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
