@@ -12,14 +12,11 @@ import {
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
-  Sliders,
   Scissors,
   ShoppingBag,
-  Code2,
   Play,
   Terminal,
-  X, Type, Paintbrush, WandSparkles,
-  Image as ImageIcon,
+  X, WandSparkles,
 } from 'lucide-react'
 import { Header } from '../components/Header'
 import { MinalMark } from '../components/Brand'
@@ -29,6 +26,7 @@ import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
+import { StudioDock, type DrawerKey } from '../components/StudioDock'
 import { StudioTopBar } from '../components/StudioTopBar'
 import { ExportMenu, type ExportHandlers } from '../components/ExportMenu'
 import { SceneStage } from '../components/SceneStage'
@@ -297,6 +295,15 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const [showType, setShowType] = useState(false)
   const [showSurface, setShowSurface] = useState(false)
   const [showArtwork, setShowArtwork] = useState(false)
+  const openDrawer: DrawerKey | null = showType ? 'type' : showSurface ? 'surface' : showArtwork ? 'artwork' : showTemplates ? 'templates' : showSpecs ? 'specs' : showCode ? 'code' : null
+  const toggleDrawer = useCallback((key: DrawerKey) => {
+    setShowType(key === 'type' ? v => !v : false)
+    setShowSurface(key === 'surface' ? v => !v : false)
+    setShowArtwork(key === 'artwork' ? v => !v : false)
+    setShowTemplates(key === 'templates' ? v => !v : false)
+    setShowSpecs(key === 'specs' ? v => !v : false)
+    setShowCode(key === 'code' ? v => !v : false)
+  }, [])
   const [flatMode, setFlatMode] = useState<'projection' | 'layout'>('layout')
   const [undo, setUndo] = useState<Design[]>([])
   const [redo, setRedo] = useState<Design[]>([])
@@ -809,16 +816,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
         busy={thinking} storageAvailable={storageAvailable} onRestore={onRestore} />
 
       {/* Floating tool dock */}
-      <nav className="sx-dock" inert={thinking} aria-label="Design tools">
-        {([
-          ['Type', Type, showType, () => { setShowArtwork(false); setShowType(!showType); setShowSurface(false); setShowSpecs(false); setShowCode(false); setShowTemplates(false) }],
-          ['Material', Paintbrush, showSurface, () => { setShowArtwork(false); setShowSurface(!showSurface); setShowType(false); setShowSpecs(false); setShowCode(false); setShowTemplates(false) }],
-          ['Artwork', ImageIcon, showArtwork, () => { setShowArtwork(!showArtwork); setShowSurface(false); setShowType(false); setShowSpecs(false); setShowCode(false); setShowTemplates(false) }],
-          ['Templates', ShoppingBag, showTemplates, () => { setShowArtwork(false); setShowType(false); setShowSurface(false); setShowTemplates(!showTemplates); setShowSpecs(false); setShowCode(false) }],
-          ['Specs', Sliders, showSpecs, () => { setShowArtwork(false); setShowType(false); setShowSurface(false); setShowSpecs(!showSpecs); setShowTemplates(false); setShowCode(false) }],
-          ['Code', Code2, showCode, () => { setShowArtwork(false); setShowType(false); setShowSurface(false); setShowCode(!showCode); setShowSpecs(false); setShowTemplates(false) }],
-        ] as const).map(([label, Icon, on, act]) => <button key={label} className={on ? 'on' : ''} onClick={act} aria-pressed={on}><Icon size={17} strokeWidth={1.7} /><span>{label}</span></button>)}
-      </nav>
+      <StudioDock open={openDrawer} busy={thinking} onToggle={toggleDrawer} />
 
       <div className={`studio-layout ${!showChat ? 'chat-collapsed' : ''}`}>
         {/* Left Side: Real-time AI Chat Panel */}
