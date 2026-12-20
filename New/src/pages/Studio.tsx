@@ -26,6 +26,7 @@ import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
+import { StudioDrawers } from '../components/StudioDrawers'
 import { StudioDock, type DrawerKey } from '../components/StudioDock'
 import { StudioTopBar } from '../components/StudioTopBar'
 import { ExportMenu, type ExportHandlers } from '../components/ExportMenu'
@@ -39,7 +40,6 @@ import { previewKey } from '../lib/design-tools'
 import { getSurface, TEXTURES } from '../lib/textures'
 import { getTypography, printedText } from '../lib/typography'
 import { getProductInfo } from '../lib/product-info'
-import { TypographyEditor } from '../components/TypographyEditor'
 import { downloadFile, readImage, safeName } from '../lib/utils'
 import { isConfigured, loadSettings, providerName as getProviderName } from '../lib/ai-settings'
 import { chatWithAI } from '../lib/gemini'
@@ -53,9 +53,6 @@ const clock = () => performance.now()
 const ProductScene = lazy(() => import('../components/ProductScene'))
 const TemplateLibrary = lazy(() => import('../components/TemplateLibrary'))
 // Drawers load on first open: texture generators, print editor and image generation stay out of the Studio chunk.
-const SurfaceEditor = lazy(() => import('../components/SurfaceEditor').then(m => ({ default: m.SurfaceEditor })))
-const ProductInfoEditor = lazy(() => import('../components/SurfaceEditor').then(m => ({ default: m.ProductInfoEditor })))
-const ArtworkEditor = lazy(() => import('../components/ArtworkEditor').then(m => ({ default: m.ArtworkEditor })))
 
 const CODE_PRESETS = [
   {
@@ -326,6 +323,10 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<HTMLDivElement>(null)
+
+  const closeArtwork = useCallback(() => setShowArtwork(false), [])
+  const closeType = useCallback(() => setShowType(false), [])
+  const closeSurface = useCallback(() => setShowSurface(false), [])
 
   const patch = useCallback(
     (updates: Partial<Design>) => {
@@ -1067,9 +1068,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             </div>
           </div>
 
-          <AnimatePresence>{showArtwork && <motion.div className="specs-drawer print-drawer" initial={{ opacity: 0, x: 280 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 280 }}><div className="specs-drawer-header"><h3>Print designs & images</h3><button className="icon-button" aria-label="Close print designs" onClick={() => setShowArtwork(false)}><X size={18} /></button></div><div className="specs-drawer-content"><Suspense fallback={<p className="panel-description">Loading print designs…</p>}><ArtworkEditor design={design} onChange={patch} /></Suspense></div></motion.div>}</AnimatePresence>
-          <AnimatePresence>{showType && <motion.div className="specs-drawer" initial={{ opacity: 0, x: 280 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 280 }}><div className="specs-drawer-header"><h3>Typography & branding</h3><button className="icon-button" aria-label="Close typography" onClick={() => setShowType(false)}><X size={18} /></button></div><div className="specs-drawer-content"><TypographyEditor design={design} onChange={patch} /></div></motion.div>}</AnimatePresence>
-          <AnimatePresence>{showSurface && <motion.div className="specs-drawer" initial={{ opacity: 0, x: 280 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 280 }}><div className="specs-drawer-header"><h3>Textures & product information</h3><button className="icon-button" aria-label="Close textures" onClick={() => setShowSurface(false)}><X size={18} /></button></div><div className="specs-drawer-content"><Suspense fallback={<p className="panel-description">Loading textures…</p>}><SurfaceEditor design={design} onChange={patch} /><ProductInfoEditor design={design} onChange={patch} /></Suspense></div></motion.div>}</AnimatePresence>
+          <StudioDrawers showArtwork={showArtwork} showType={showType} showSurface={showSurface} design={design} onChange={patch} onCloseArtwork={closeArtwork} onCloseType={closeType} onCloseSurface={closeSurface} />
           {/* Slide-over Specs Editor Drawer */}
           <AnimatePresence>
             {showSpecs && (
