@@ -63,7 +63,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
   - [x] Top bar and Export menu moved into their own memoized components (the menu owns its open state, closes on outside click / Escape)
   - [x] Tool dock moved into its own memoized component (one open drawer at a time, no re-render while typing or streaming)
   - [x] Type / Material / Artwork drawers moved into their own memoized component (no re-render while typing or streaming in chat)
-  - [ ] Keep splitting the Studio page into memoized panels (3D toolbar, Specs and Code drawers, Templates modal next)
+  - [x] Specs and 3D-code drawers moved into their own memoized component (no re-render while typing or streaming in chat)
+  - [ ] Keep splitting the Studio page into memoized panels (3D toolbar, Templates modal, shot gallery next)
   - [x] Lower the render resolution while orbiting and restore full sharpness when the model is still
   - [x] Load the 75 kB font manifest only when the first font is needed (already lazy)
 - [x] Smooth, instant switching between pages, shapes and projects (no long loading): the Studio and its 3D engine are prefetched while the browser is idle and on link hover, and the page-exit animation is twice as fast
