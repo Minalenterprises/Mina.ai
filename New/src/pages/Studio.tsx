@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
 import {
   ArrowRight,
   ArrowUp,
@@ -8,13 +8,13 @@ import {
   Box,
   RotateCcw,
   Rotate3D,
-  Download,
+
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
   Scissors,
   ShoppingBag,
-  X, WandSparkles,
+ WandSparkles,
 } from 'lucide-react'
 import { Header } from '../components/Header'
 import { MinalMark } from '../components/Brand'
@@ -28,6 +28,7 @@ import { StudioDrawers } from '../components/StudioDrawers'
 import { SpecsCodeDrawers } from '../components/SpecsCodeDrawers'
 import { CODE_PRESETS } from '../lib/code-presets'
 import { StudioDock, type DrawerKey } from '../components/StudioDock'
+import { ShotLightbox } from '../components/ShotLightbox'
 import { StudioTopBar } from '../components/StudioTopBar'
 import { ExportMenu, type ExportHandlers } from '../components/ExportMenu'
 import { SceneStage } from '../components/SceneStage'
@@ -131,6 +132,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const [toolPulse, setToolPulse] = useState(0)
   const [activeTools, setActiveTools] = useState<ToolActivity[]>([])
   const [lightbox, setLightbox] = useState<{ label: string; image: string } | null>(null)
+  const closeLightbox = useCallback(() => setLightbox(null), [])
   const [magicMode, setMagicMode] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const [cameraView, setCameraView] = useState<PreviewSettings['camera']>('perspective')
@@ -928,22 +930,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
       </div>
 
       {order && <OrderModal design={design} onClose={closeOrder} />}
-      <AnimatePresence>
-        {lightbox && (
-          <motion.div className="shot-lightbox" role="dialog" aria-modal="true" aria-label={`${lightbox.label} view`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)} onKeyDown={e => { if (e.key === 'Escape') setLightbox(null) }}>
-            <motion.figure initial={{ scale: .96, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: .97 }} onClick={e => e.stopPropagation()}>
-              <img src={lightbox.image} alt={`${design.name} — ${lightbox.label.toLowerCase()} view`} />
-              <figcaption>
-                <span>{design.name} · {lightbox.label}</span>
-                <span>
-                  <button type="button" className="button button-lime button-sm" autoFocus onClick={() => { const a = document.createElement('a'); a.href = lightbox.image; a.download = `${safeName(design.name)}-${safeName(lightbox.label)}.${lightbox.image.startsWith('data:image/webp') ? 'webp' : 'jpg'}`; a.click() }}><Download size={14} /> Download</button>
-                  <button type="button" className="icon-button" aria-label="Close preview" onClick={() => setLightbox(null)}><X size={16} /></button>
-                </span>
-              </figcaption>
-            </motion.figure>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ShotLightbox shot={lightbox} designName={design.name} onClose={closeLightbox} />
     </div>
   )
 }
