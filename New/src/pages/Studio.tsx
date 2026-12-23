@@ -6,14 +6,10 @@ import {
   ArrowUp,
   Check,
   Box,
-  RotateCcw,
-  Rotate3D,
 
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
-  Scissors,
-  ShoppingBag,
  WandSparkles,
 } from 'lucide-react'
 import { Header } from '../components/Header'
@@ -36,6 +32,7 @@ import { downloadPlan } from '../components/PlanEditor'
 import { OrderModal } from '../components/OrderModal'
 import { Dieline, FlatDesignView } from '../components/Dieline'
 import { useStore } from '../lib/store'
+import { PreviewControls } from '../components/PreviewControls'
 import { newDesign, uid, type Design, type Template, type ToolActivity, type PreviewSettings } from '../lib/types'
 import { previewKey } from '../lib/design-tools'
 import { getSurface, TEXTURES } from '../lib/textures'
@@ -176,6 +173,10 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const closeSurface = useCallback(() => setShowSurface(false), [])
   const closeSpecs = useCallback(() => setShowSpecs(false), [])
   const closeCode = useCallback(() => setShowCode(false), [])
+  const toggleLid = useCallback(() => setOpenBox(v => !v), [])
+  const toggleAutoRotate = useCallback(() => setAutoRotate(v => !v), [])
+  const resetView = useCallback(() => { setCameraView('perspective'); setResetKey(k => k + 1) }, [])
+  const closeTemplates = useCallback(() => setShowTemplates(false), [])
 
   const patch = useCallback(
     (updates: Partial<Design>) => {
@@ -821,71 +822,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
               )}
 
               {view === '2d' && <div className="flat-view-tabs"><button className={flatMode === 'layout' ? 'selected' : ''} onClick={() => setFlatMode('layout')}>Full unfolded design</button><button className={flatMode === 'projection' ? 'selected' : ''} onClick={() => setFlatMode('projection')}>Front / back / top views</button></div>}
-              {/* 3D Real-time Controls Bar */}
-              <div className="design-preview-bottom">
-                {view === '3d' || flatMode === 'projection' ? (
-                  <>
-                    <span>
-                      <Rotate3D size={15} /> {view === '3d' ? 'Drag to orbit · Scroll to zoom' : 'True-scale orthographic projection'}
-                    </span>
-                    <div className="canvas-control-buttons"><select aria-label="Preview camera" value={view === '2d' && cameraView === 'perspective' ? 'front' : cameraView} onChange={e => setCameraView(e.target.value as PreviewSettings['camera'])}>{view === '3d' && <option value="perspective">Perspective</option>}<option value="front">Front</option><option value="back">Back</option><option value="top">Top</option><option value="bottom">Bottom</option></select>
-                      {/* Open/Close Lid */}
-                      {!design.openTop && design.category !== 'Bag' && (
-                        <button className="open-box-button" onClick={() => setOpenBox(!openBox)}>
-                          {openBox ? 'Close lid' : 'Open lid'}
-                        </button>
-                      )}
-
-                      {/* Remove Top / Open Top toggle */}
-                      <button
-                        className={`pill-toggle ${design.openTop ? 'active' : ''}`}
-                        onClick={() => {
-                          const next = !design.openTop
-                          patch({ openTop: next })
-                          notify(next ? 'Top removed — open style' : 'Top cover added')
-                        }}
-                        title={design.openTop ? 'Add top cover' : 'Remove top (open container)'}
-                      >
-                        <Scissors size={14} /> {design.openTop ? 'Add Top' : 'Remove Top'}
-                      </button>
-
-                      {/* Handles toggle */}
-                      <button
-                        className={`pill-toggle ${design.hasHandles ? 'active' : ''}`}
-                        onClick={() => {
-                          const next = !design.hasHandles
-                          patch({ hasHandles: next })
-                          notify(next ? 'Handles attached' : 'Handles removed')
-                        }}
-                        title={design.hasHandles ? 'Remove handles' : 'Add bag handles'}
-                      >
-                        <ShoppingBag size={14} /> {design.hasHandles ? 'No Handles' : 'Add Handles'}
-                      </button>
-
-                      {/* Auto Rotate */}
-                      <button
-                        className={autoRotate ? 'active' : ''}
-                        onClick={() => setAutoRotate(!autoRotate)}
-                        title="Toggle auto rotation"
-                        aria-label="Toggle auto rotation"
-                      >
-                        <Rotate3D size={17} />
-                      </button>
-
-                      {/* Reset Camera */}
-                      <button
-                        onClick={() => { setCameraView('perspective'); setResetKey(key => key + 1) }}
-                        title="Reset view"
-                        aria-label="Reset 3D view"
-                      >
-                        <RotateCcw size={16} />
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <span>1:1 mm · cut / crease / perf · 3 mm bleed & safe zone · crop marks · editable SVG, CorelDRAW & PDF export</span>
-                )}
-              </div>
+              <PreviewControls design={design} view={view} flatMode={flatMode} cameraView={cameraView} openBox={openBox} autoRotate={autoRotate} onCamera={setCameraView} onToggleLid={toggleLid} onToggleAutoRotate={toggleAutoRotate} onResetView={resetView} onPatch={patch} onNotify={notify} />
             </div>
 
             {/* Quick Specs & Color Chips Strip */}
@@ -924,7 +861,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
 
           {/* Packaging Templates Modal / Drawer */}
           <AnimatePresence>
-            {showTemplates && <Suspense fallback={null}><TemplateLibrary design={design} onApply={applyLibrary} onClose={() => setShowTemplates(false)} /></Suspense>}
+            {showTemplates && <Suspense fallback={null}><TemplateLibrary design={design} onApply={applyLibrary} onClose={closeTemplates} /></Suspense>}
           </AnimatePresence>
         </section>
       </div>
