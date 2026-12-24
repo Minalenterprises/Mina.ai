@@ -35,9 +35,7 @@ import { useStore } from '../lib/store'
 import { PreviewControls } from '../components/PreviewControls'
 import { newDesign, uid, type Design, type Template, type ToolActivity, type PreviewSettings } from '../lib/types'
 import { previewKey } from '../lib/design-tools'
-import { getSurface, TEXTURES } from '../lib/textures'
-import { getTypography, printedText } from '../lib/typography'
-import { getProductInfo } from '../lib/product-info'
+import { DesignDetails } from '../components/DesignDetails'
 import { downloadFile, readImage, safeName } from '../lib/utils'
 import { isConfigured, loadSettings, providerName as getProviderName } from '../lib/ai-settings'
 import { chatWithAI } from '../lib/gemini'
@@ -171,6 +169,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const closeArtwork = useCallback(() => setShowArtwork(false), [])
   const closeType = useCallback(() => setShowType(false), [])
   const closeSurface = useCallback(() => setShowSurface(false), [])
+  const openSurface = useCallback(() => setShowSurface(true), [])
   const closeSpecs = useCallback(() => setShowSpecs(false), [])
   const closeCode = useCallback(() => setShowCode(false), [])
   const toggleLid = useCallback(() => setOpenBox(v => !v), [])
@@ -825,21 +824,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
               <PreviewControls design={design} view={view} flatMode={flatMode} cameraView={cameraView} openBox={openBox} autoRotate={autoRotate} onCamera={setCameraView} onToggleLid={toggleLid} onToggleAutoRotate={toggleAutoRotate} onResetView={resetView} onPatch={patch} onNotify={notify} />
             </div>
 
-            {/* Quick Specs & Color Chips Strip */}
-            <div className="design-spec-strip">
-              <span className="spec-color-chip">
-                <i style={{ background: design.color }} />
-                {design.color.toUpperCase()}
-              </span>
-              <span>{design.material}</span>
-              <span>{design.finish} finish</span>
-              <span>
-                {design.dimensions.length} × {design.dimensions.width} × {design.dimensions.height} mm
-              </span>
-              <span>{design.quantity} units</span>
-            </div>
-
-            <details className="design-detail-panel"><summary>Design details & product information</summary><dl><div><dt>Print</dt><dd>{printedText(design)}</dd></div><div><dt>Typeface</dt><dd>{getTypography(design).fontFamily} · {getTypography(design).fontWeight}</dd></div><div><dt>Surface</dt><dd>{TEXTURES.find(texture => texture.id === getSurface(design).texture)?.name || 'Smooth'} · {getSurface(design).scale}×</dd></div><div><dt>Printed artwork</dt><dd>{design.artwork?.enabled ? `${design.artwork.name || 'Custom print'}; ${design.artwork.layers?.length || 0} motifs; ${design.artwork.tileSize || 80} mm repeat${design.artwork.image ? '; image artwork included' : ''}` : 'None'}</dd></div><div><dt>Structure</dt><dd>{design.structure || 'standard'} · {design.openTop ? 'No lid' : 'With lid'} · {design.hasHandles ? 'Rope handles' : 'No handles'}</dd></div><div><dt>Inside / accent</dt><dd>{design.innerColor || 'Coordinated lining'} / {design.accentColor || 'Coordinated accent'}</dd></div><div><dt>Accessories</dt><dd>{design.modelParts?.map(part => part.name).join(', ') || 'None'}</dd></div>{Object.entries(getProductInfo(design)).filter(([key, value]) => typeof value === 'string' && value && key !== 'placement').map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{String(value)}</dd></div>)}</dl><button className="button button-outline button-sm" onClick={() => setShowSurface(true)}>Edit textures & information</button></details>
+            <DesignDetails design={design} onEditSurface={openSurface} />
             {/* Bottom Actions */}
             <div className="design-bottom-actions">
               <ExportMenu handlers={exportRef} />
