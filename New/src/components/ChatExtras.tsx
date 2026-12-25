@@ -1,0 +1,57 @@
+import { memo } from 'react'
+import { ArrowUp, Check, WandSparkles } from 'lucide-react'
+
+type PaletteProps = {
+  palette: string[]
+  selected: string
+  disabled: boolean
+  onPick: (color: string) => void
+}
+
+/** Reference palette swatches shown under the chat. Memoized so typing or streaming does not re-render them. */
+export const ChatPalette = memo(function ChatPalette({ palette, selected, disabled, onPick }: PaletteProps) {
+  return (
+    <div className="chat-palette">
+      <span>YOUR REFERENCE PALETTE</span>
+      <div>
+        {palette.map(color => (
+          <button
+            key={color}
+            onClick={() => onPick(color)}
+            className="color-swatch"
+            disabled={disabled}
+            aria-label={`Pick reference color ${color}`}
+            style={{ background: color }}
+          >
+            {selected === color && <Check size={13} />}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+})
+
+const SUGGESTIONS = ['Improve the typography', 'Explore a new structure', 'Review this design']
+
+type SuggestionsProps = {
+  magicMode: boolean
+  onMagicChip: () => void
+  onSuggest: (text: string) => void
+}
+
+/** Quick-action chips above the composer. */
+export const ChatSuggestions = memo(function ChatSuggestions({ magicMode, onMagicChip, onSuggest }: SuggestionsProps) {
+  return (
+    <div className="chat-suggestions">
+      <button type="button" className={`magic-chip ${magicMode ? 'active' : ''}`} aria-pressed={magicMode} onClick={onMagicChip}>
+        <WandSparkles size={12} /> Magic Build
+      </button>
+      {SUGGESTIONS.map(suggestion => (
+        <button key={suggestion} onClick={() => onSuggest(suggestion)}>
+          {suggestion}
+          <ArrowUp size={12} />
+        </button>
+      ))}
+    </div>
+  )
+})

@@ -67,7 +67,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
   - [x] Shot preview (lightbox) moved into its own memoized component with a global Escape-to-close
   - [x] 3D canvas toolbar (camera, lid, top, handles, auto-rotate, reset) moved into its own memoized component; Templates modal close handler is now stable
   - [x] Design spec strip and details panel moved into their own memoized component
-  - [ ] Keep splitting the Studio page into memoized panels (the 2D layout tabs and the chat palette / suggestions next)
+  - [x] Chat reference palette and quick-suggestion chips moved into their own memoized components with stable handlers
+  - [ ] Keep splitting the Studio page into memoized panels (the 2D layout tabs and the remaining left-panel empty state next)
   - [x] Lower the render resolution while orbiting and restore full sharpness when the model is still
   - [x] Load the 75 kB font manifest only when the first font is needed (already lazy)
 - [x] Smooth, instant switching between pages, shapes and projects (no long loading): the Studio and its 3D engine are prefetched while the browser is idle and on link hover, and the page-exit animation is twice as fast

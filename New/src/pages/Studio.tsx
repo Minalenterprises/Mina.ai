@@ -4,7 +4,6 @@ import { AnimatePresence } from 'framer-motion'
 import {
   ArrowRight,
   ArrowUp,
-  Check,
   Box,
 
   PackageCheck,
@@ -20,6 +19,7 @@ import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
+import { ChatPalette, ChatSuggestions } from '../components/ChatExtras'
 import { StudioDrawers } from '../components/StudioDrawers'
 import { SpecsCodeDrawers } from '../components/SpecsCodeDrawers'
 import { CODE_PRESETS } from '../lib/code-presets'
@@ -644,6 +644,16 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const lastError = [...design.messages].reverse().find(m => m.role === 'assistant')?.text
 
   const isBlank = !started && !thinking && !design.messages.some(m => m.role === 'user')
+  const latest = useRef({ send, magicBuild, hasText })
+  useEffect(() => { latest.current = { send, magicBuild, hasText } })
+  const pickPaletteColor = useCallback((color: string) => patch({ color }), [patch])
+  const onMagicChip = useCallback(() => {
+    const l = latest.current
+    if (l.hasText) l.magicBuild()
+    else setMagicMode(on => !on)
+  }, [])
+  const onSuggest = useCallback((text: string) => { void latest.current.send(text) }, [])
+
   if (isBlank) return (
     <BlankProject
       name={design.name === 'Untitled idea' ? 'Untitled project' : design.name}
@@ -708,25 +718,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
                 </div>
               )}
 
-              {design.palette && (
-                <div className="chat-palette">
-                  <span>YOUR REFERENCE PALETTE</span>
-                  <div>
-                    {design.palette.map(color => (
-                      <button
-                        key={color}
-                        onClick={() => patch({ color })}
-                        className="color-swatch"
-                        disabled={thinking}
-                        aria-label={`Pick reference color ${color}`}
-                        style={{ background: color }}
-                      >
-                        {design.color === color && <Check size={13} />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {design.palette && <ChatPalette palette={design.palette} selected={design.color} disabled={thinking} onPick={pickPaletteColor} />}
               <div ref={endRef} />
             </div>
 
@@ -739,19 +731,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
                   <ArrowRight size={14} />
                 </button>
               )}
-              {!thinking && design.messages.length > 1 && (
-                <div className="chat-suggestions">
-                  <button type="button" className={`magic-chip ${magicMode ? 'active' : ''}`} aria-pressed={magicMode} onClick={() => hasText ? magicBuild() : setMagicMode(on => !on)}>
-                    <WandSparkles size={12} /> Magic Build
-                  </button>
-                  {['Improve the typography', 'Explore a new structure', 'Review this design'].map(suggestion => (
-                    <button key={suggestion} onClick={() => send(suggestion)}>
-                      {suggestion}
-                      <ArrowUp size={12} />
-                    </button>
-                  ))}
-                </div>
-              )}
+              {!thinking && design.messages.length > 1 && <ChatSuggestions magicMode={magicMode} onMagicChip={onMagicChip} onSuggest={onSuggest} />}
 
               <ChatComposer
                 ref={composerRef}
