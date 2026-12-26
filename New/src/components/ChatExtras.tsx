@@ -55,3 +55,20 @@ export const ChatSuggestions = memo(function ChatSuggestions({ magicMode, onMagi
     </div>
   )
 })
+
+const IDEAS = ['A rigid gift box for a silver spoon', 'A kraft mailer for candles', 'A tall tea canister, matte navy']
+
+/** Empty-chat welcome with starter ideas. Memoized so typing or streaming does not re-render it. */
+export const ChatEmptyState = memo(function ChatEmptyState({ onIdea }: { onIdea: (idea: string) => void }) {
+  return (
+    <div className="sx-empty">
+      <h3>What are we<br /><em>making?</em></h3>
+      <p>Describe it in a sentence. I'll plan the structure, board and finish, then build it in 3D.</p>
+      <div className="sx-ideas">
+        {IDEAS.map(idea => (
+          <button key={idea} onClick={() => onIdea(idea)}><span>{idea}</span><ArrowUp size={14} /></button>
+        ))}
+      </div>
+    </div>
+  )
+})

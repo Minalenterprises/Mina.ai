@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import {
   ArrowRight,
-  ArrowUp,
   Box,
 
   PackageCheck,
@@ -19,7 +18,7 @@ import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
-import { ChatPalette, ChatSuggestions } from '../components/ChatExtras'
+import { ChatEmptyState, ChatPalette, ChatSuggestions } from '../components/ChatExtras'
 import { StudioDrawers } from '../components/StudioDrawers'
 import { SpecsCodeDrawers } from '../components/SpecsCodeDrawers'
 import { CODE_PRESETS } from '../lib/code-presets'
@@ -644,13 +643,18 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const lastError = [...design.messages].reverse().find(m => m.role === 'assistant')?.text
 
   const isBlank = !started && !thinking && !design.messages.some(m => m.role === 'user')
-  const latest = useRef({ send, magicBuild, hasText })
-  useEffect(() => { latest.current = { send, magicBuild, hasText } })
+  const latest = useRef({ send, magicBuild, hasText, aiActive })
+  useEffect(() => { latest.current = { send, magicBuild, hasText, aiActive } })
   const pickPaletteColor = useCallback((color: string) => patch({ color }), [patch])
   const onMagicChip = useCallback(() => {
     const l = latest.current
     if (l.hasText) l.magicBuild()
     else setMagicMode(on => !on)
+  }, [])
+  const onIdea = useCallback((idea: string) => {
+    const l = latest.current
+    if (l.aiActive) void l.send(idea)
+    else composerRef.current?.setText(idea)
   }, [])
   const onSuggest = useCallback((text: string) => { void latest.current.send(text) }, [])
 
@@ -693,17 +697,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
               <button className="sx-icon" aria-label="Hide conversation" title="Hide conversation" onClick={() => setShowChat(false)}><PanelLeftClose size={16} /></button>
             </div>
 
-            {design.messages.length <= 1 && !thinking && (
-              <div className="sx-empty">
-                <h3>What are we<br /><em>making?</em></h3>
-                <p>Describe it in a sentence. I'll plan the structure, board and finish, then build it in 3D.</p>
-                <div className="sx-ideas">
-                  {['A rigid gift box for a silver spoon', 'A kraft mailer for candles', 'A tall tea canister, matte navy'].map(idea => (
-                    <button key={idea} onClick={() => aiActive ? send(idea) : composerRef.current?.setText(idea)}><span>{idea}</span><ArrowUp size={14} /></button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {design.messages.length <= 1 && !thinking && <ChatEmptyState onIdea={onIdea} />}
             {!aiActive && <div className="ai-connect-notice"><strong>Connect your AI designer</strong><p>Add a Google Gemini, OpenAI, Claude or OpenRouter key to turn on the design tools. You can still edit everything by hand.</p><Link to="/admin?tab=settings">Open AI settings <ArrowRight size={13} /></Link></div>}
 
             <div className={`studio-messages ${design.messages.length <= 1 && !thinking ? 'sx-hide' : ''}`} ref={messagesRef} role="log" aria-label="Design conversation" aria-live="polite">
