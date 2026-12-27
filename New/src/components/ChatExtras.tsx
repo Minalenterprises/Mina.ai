@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { ArrowUp, Check, WandSparkles } from 'lucide-react'
+import { ArrowRight, ArrowUp, Check, WandSparkles } from 'lucide-react'
 
 type PaletteProps = {
   palette: string[]
@@ -69,6 +69,31 @@ export const ChatEmptyState = memo(function ChatEmptyState({ onIdea }: { onIdea:
           <button key={idea} onClick={() => onIdea(idea)}><span>{idea}</span><ArrowUp size={14} /></button>
         ))}
       </div>
+    </div>
+  )
+})
+
+type MagicCardProps = { hasIdea: boolean; onMagic: () => void }
+
+/** "Magic Build" call-to-action card. Memoized so typing in chat only re-renders it when the idea flag flips. */
+export const MagicBuildCard = memo(function MagicBuildCard({ hasIdea, onMagic }: MagicCardProps) {
+  return (
+    <button type="button" className="magic-build-card" onClick={onMagic}>
+      <span><WandSparkles size={16} /></span>
+      <div><strong>Magic Build</strong><small>{hasIdea ? 'Build the whole package from your idea: shape, size, materials, colours, type and artwork.' : 'Describe your product in one sentence and watch it build live.'}</small></div>
+      <ArrowRight size={14} />
+    </button>
+  )
+})
+
+type FlatTabsProps = { mode: 'projection' | 'layout'; onMode: (m: 'projection' | 'layout') => void }
+
+/** 2D view switch: full unfolded layout vs. front / back / top projections. */
+export const FlatViewTabs = memo(function FlatViewTabs({ mode, onMode }: FlatTabsProps) {
+  return (
+    <div className="flat-view-tabs">
+      <button className={mode === 'layout' ? 'selected' : ''} onClick={() => onMode('layout')}>Full unfolded design</button>
+      <button className={mode === 'projection' ? 'selected' : ''} onClick={() => onMode('projection')}>Front / back / top views</button>
     </div>
   )
 })
