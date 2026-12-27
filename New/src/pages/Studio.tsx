@@ -8,7 +8,6 @@ import {
   PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
- WandSparkles,
 } from 'lucide-react'
 import { Header } from '../components/Header'
 import { MinalMark } from '../components/Brand'
@@ -18,7 +17,7 @@ import { RouteLoader } from '../components/LoadingScreen'
 import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
-import { ChatEmptyState, ChatPalette, ChatSuggestions } from '../components/ChatExtras'
+import { ChatEmptyState, ChatPalette, ChatSuggestions, FlatViewTabs, MagicBuildCard } from '../components/ChatExtras'
 import { StudioDrawers } from '../components/StudioDrawers'
 import { SpecsCodeDrawers } from '../components/SpecsCodeDrawers'
 import { CODE_PRESETS } from '../lib/code-presets'
@@ -643,9 +642,10 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const lastError = [...design.messages].reverse().find(m => m.role === 'assistant')?.text
 
   const isBlank = !started && !thinking && !design.messages.some(m => m.role === 'user')
-  const latest = useRef({ send, magicBuild, hasText, aiActive })
-  useEffect(() => { latest.current = { send, magicBuild, hasText, aiActive } })
+  const latest = useRef({ send, magicBuild, hasText, aiActive, brief: design.brief })
+  useEffect(() => { latest.current = { send, magicBuild, hasText, aiActive, brief: design.brief } })
   const pickPaletteColor = useCallback((color: string) => patch({ color }), [patch])
+  const onMagicCard = useCallback(() => latest.current.magicBuild(composerRef.current?.getText() || latest.current.brief), [])
   const onMagicChip = useCallback(() => {
     const l = latest.current
     if (l.hasText) l.magicBuild()
@@ -719,11 +719,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             {/* Chat Compose Box */}
             <div className="chat-compose-area">
               {!thinking && aiActive && design.chatStep === 0 && !magicMode && (
-                <button type="button" className="magic-build-card" onClick={() => magicBuild(composerRef.current?.getText() || design.brief)}>
-                  <span><WandSparkles size={16} /></span>
-                  <div><strong>Magic Build</strong><small>{(hasText || design.brief.trim()) ? 'Build the whole package from your idea: shape, size, materials, colours, type and artwork.' : 'Describe your product in one sentence and watch it build live.'}</small></div>
-                  <ArrowRight size={14} />
-                </button>
+                <MagicBuildCard hasIdea={hasText || !!design.brief.trim()} onMagic={onMagicCard} />
               )}
               {!thinking && design.messages.length > 1 && <ChatSuggestions magicMode={magicMode} onMagicChip={onMagicChip} onSuggest={onSuggest} />}
 
@@ -794,7 +790,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
                 <FlatDesignView design={design} />
               )}
 
-              {view === '2d' && <div className="flat-view-tabs"><button className={flatMode === 'layout' ? 'selected' : ''} onClick={() => setFlatMode('layout')}>Full unfolded design</button><button className={flatMode === 'projection' ? 'selected' : ''} onClick={() => setFlatMode('projection')}>Front / back / top views</button></div>}
+              {view === '2d' && <FlatViewTabs mode={flatMode} onMode={setFlatMode} />}
               <PreviewControls design={design} view={view} flatMode={flatMode} cameraView={cameraView} openBox={openBox} autoRotate={autoRotate} onCamera={setCameraView} onToggleLid={toggleLid} onToggleAutoRotate={toggleAutoRotate} onResetView={resetView} onPatch={patch} onNotify={notify} />
             </div>
 
