@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Box,
 
-  PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react'
@@ -24,7 +23,8 @@ import { CODE_PRESETS } from '../lib/code-presets'
 import { StudioDock, type DrawerKey } from '../components/StudioDock'
 import { ShotLightbox } from '../components/ShotLightbox'
 import { StudioTopBar } from '../components/StudioTopBar'
-import { ExportMenu, type ExportHandlers } from '../components/ExportMenu'
+import { type ExportHandlers } from '../components/ExportMenu'
+import { PreviewTags, BottomActions } from '../components/PreviewPanels'
 import { SceneStage } from '../components/SceneStage'
 import { downloadPlan } from '../components/PlanEditor'
 import { OrderModal } from '../components/OrderModal'
@@ -186,6 +186,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   )
 
   const closeOrder = useCallback(() => setOrder(false), [])
+  const openOrder = useCallback(() => setOrder(true), [])
 
   useEffect(() => {
     if (!thinking) saveDesign(design)
@@ -764,16 +765,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
           {/* Interactive 3D Canvas / 2D Dieline */}
           <div className="design-workspace">
             <div className={`design-preview ${view === '2d' && flatMode === 'layout' ? 'flat-layout' : ''}`} ref={sceneRef}>
-              <div className="design-preview-top">
-                <div className="structure-pills">
-                  <span className="concept-tag">{design.category.toUpperCase()}</span>
-                  {design.structure && design.structure !== 'standard' && <span className="concept-tag tag-accent">{design.structure.toUpperCase()}</span>}
-                  {design.openTop && <span className="concept-tag tag-accent">OPEN TOP</span>}
-                  {design.hasHandles && <span className="concept-tag tag-accent">HANDLES</span>}
-                  {design.customCode && <span className="concept-tag tag-accent">CUSTOM 3D CODE</span>}
-                </div>
-
-              </div>
+              <PreviewTags category={design.category} structure={design.structure} openTop={design.openTop} hasHandles={design.hasHandles} customCode={!!design.customCode} />
 
               {view === '3d' || flatMode === 'projection' ? (
                 <SceneStage thinking={thinking} interactive3d={view === '3d'} pulse={toolPulse} label={progress || undefined}>
@@ -795,17 +787,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             </div>
 
             <DesignDetails design={design} onEditSurface={openSurface} />
-            {/* Bottom Actions */}
-            <div className="design-bottom-actions">
-              <ExportMenu handlers={exportRef} />
-
-              <button className="button button-lime" onClick={() => setOrder(true)}>
-                <PackageCheck size={17} /> Order this design <ArrowUpRightIcon />
-              </button>
-            </div>
-            <p className="design-disclaimer">
-              3D concept preview · Print dimensions and structure need manufacturer review.
-            </p>
+            <BottomActions handlers={exportRef} onOrder={openOrder} />
             <div ref={svgRef} className="export-dieline">
               {exportMount && <Dieline design={design} />}
             </div>
@@ -824,13 +806,5 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
       {order && <OrderModal design={design} onClose={closeOrder} />}
       <ShotLightbox shot={lightbox} designName={design.name} onClose={closeLightbox} />
     </div>
-  )
-}
-
-function ArrowUpRightIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M6 18 18 6M6 6h12v12" />
-    </svg>
   )
 }
