@@ -1,5 +1,7 @@
 import { memo } from 'react'
-import { ArrowRight, ArrowUp, Check, WandSparkles } from 'lucide-react'
+import { ArrowRight, ArrowUp, Check, PanelLeftClose, WandSparkles } from 'lucide-react'
+import { MinalMark } from './Brand'
+import { SiriOrb } from './SiriGlow'
 
 type PaletteProps = {
   palette: string[]
@@ -94,6 +96,37 @@ export const FlatViewTabs = memo(function FlatViewTabs({ mode, onMode }: FlatTab
     <div className="flat-view-tabs">
       <button className={mode === 'layout' ? 'selected' : ''} onClick={() => onMode('layout')}>Full unfolded design</button>
       <button className={mode === 'projection' ? 'selected' : ''} onClick={() => onMode('projection')}>Front / back / top views</button>
+    </div>
+  )
+})
+
+type ChatHeaderProps = {
+  thinking: boolean
+  aiActive: boolean
+  providerName?: string
+  onHide: () => void
+}
+
+/** Chat panel header (name, online state, hide button). Memoized so typing does not re-render it. */
+export const ChatHeader = memo(function ChatHeader({ thinking, aiActive, providerName, onHide }: ChatHeaderProps) {
+  return (
+    <div className="studio-chat-header sx-chat-head">
+      <span className={`sx-chat-mark ${thinking ? 'busy' : ''}`}><MinalMark size={15} /></span>
+      <div className="sx-chat-id">
+        <h2 title={aiActive ? providerName : undefined}>minal</h2>
+        <span className={aiActive ? 'ok' : 'off'}>{thinking ? 'designing…' : aiActive ? 'online' : 'offline'}</span>
+      </div>
+      <button className="sx-icon" aria-label="Hide conversation" title="Hide conversation" onClick={onHide}><PanelLeftClose size={16} /></button>
+    </div>
+  )
+})
+
+/** The "thinking" bubble with live progress and streamed text. */
+export const ThinkingBubble = memo(function ThinkingBubble({ progress, streamText }: { progress: string; streamText: string }) {
+  return (
+    <div className="studio-message message-assistant">
+      <span className="message-avatar"><MinalMark size={14} /></span>
+      <div className="harness-progress" aria-live="polite"><span className="thinking-line"><SiriOrb active size={16} /><span className="shimmer-text">{progress || 'Thinking…'}</span></span>{streamText && <p className="stream-text">{streamText}</p>}</div>
     </div>
   )
 })
