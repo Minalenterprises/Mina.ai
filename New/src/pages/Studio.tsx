@@ -5,18 +5,16 @@ import {
   ArrowRight,
   Box,
 
-  PanelLeftClose,
+ 
   PanelLeftOpen,
 } from 'lucide-react'
 import { Header } from '../components/Header'
-import { MinalMark } from '../components/Brand'
 import { BlankProject } from '../components/BlankProject'
 import { BuildView, type BuildPhase, type Shot } from '../components/BuildView'
 import { RouteLoader } from '../components/LoadingScreen'
-import { SiriOrb } from '../components/SiriGlow'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
-import { ChatEmptyState, ChatPalette, ChatSuggestions, FlatViewTabs, MagicBuildCard } from '../components/ChatExtras'
+import { ChatEmptyState, ChatHeader, ThinkingBubble, ChatPalette, ChatSuggestions, FlatViewTabs, MagicBuildCard } from '../components/ChatExtras'
 import { StudioDrawers } from '../components/StudioDrawers'
 import { SpecsCodeDrawers } from '../components/SpecsCodeDrawers'
 import { CODE_PRESETS } from '../lib/code-presets'
@@ -113,6 +111,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const [resetKey, setResetKey] = useState(0)
   const [order, setOrder] = useState(false)
   const [showChat, setShowChat] = useState(true)
+  const hideChat = useCallback(() => setShowChat(false), [])
   const [showSpecs, setShowSpecs] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
   const [showCode, setShowCode] = useState(false)
@@ -689,14 +688,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
         {/* Left Side: Real-time AI Chat Panel */}
         {showChat && (
           <aside className="studio-chat">
-            <div className="studio-chat-header sx-chat-head">
-              <span className={`sx-chat-mark ${thinking ? 'busy' : ''}`}><MinalMark size={15} /></span>
-              <div className="sx-chat-id">
-                <h2 title={aiActive ? providerName : undefined}>minal</h2>
-                <span className={aiActive ? 'ok' : 'off'}>{thinking ? 'designing…' : aiActive ? 'online' : 'offline'}</span>
-              </div>
-              <button className="sx-icon" aria-label="Hide conversation" title="Hide conversation" onClick={() => setShowChat(false)}><PanelLeftClose size={16} /></button>
-            </div>
+            <ChatHeader thinking={thinking} aiActive={aiActive} providerName={providerName} onHide={hideChat} />
 
             {design.messages.length <= 1 && !thinking && <ChatEmptyState onIdea={onIdea} />}
             {!aiActive && <div className="ai-connect-notice"><strong>Connect your AI designer</strong><p>Add a Google Gemini, OpenAI, Claude or OpenRouter key to turn on the design tools. You can still edit everything by hand.</p><Link to="/admin?tab=settings">Open AI settings <ArrowRight size={13} /></Link></div>}
@@ -704,14 +696,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
             <div className={`studio-messages ${design.messages.length <= 1 && !thinking ? 'sx-hide' : ''}`} ref={messagesRef} role="log" aria-label="Design conversation" aria-live="polite">
               <ChatMessages messages={design.messages} designName={design.name} canRetry={!thinking} onRetry={retryMessage} onOpenShot={setLightbox} />
 
-              {thinking && (
-                <div className="studio-message message-assistant">
-                  <span className="message-avatar">
-                    <MinalMark size={14} />
-                  </span>
-                  <div className="harness-progress" aria-live="polite"><span className="thinking-line"><SiriOrb active size={16} /><span className="shimmer-text">{progress || 'Thinking…'}</span></span>{streamText && <p className="stream-text">{streamText}</p>}</div>
-                </div>
-              )}
+              {thinking && <ThinkingBubble progress={progress} streamText={streamText} />}
 
               {design.palette && <ChatPalette palette={design.palette} selected={design.color} disabled={thinking} onPick={pickPaletteColor} />}
               <div ref={endRef} />
