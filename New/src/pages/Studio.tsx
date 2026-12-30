@@ -14,7 +14,7 @@ import { BuildView, type BuildPhase, type Shot } from '../components/BuildView'
 import { RouteLoader } from '../components/LoadingScreen'
 import { ChatComposer, type ChatComposerHandle } from '../components/ChatComposer'
 import { ChatMessages } from '../components/ChatMessages'
-import { ChatEmptyState, ChatHeader, ThinkingBubble, ChatPalette, ChatSuggestions, FlatViewTabs, MagicBuildCard } from '../components/ChatExtras'
+import { ChatEmptyState, ChatHeader, ThinkingBubble, ChatPalette, ChatSuggestions, ChatFooter, FlatViewTabs, MagicBuildCard } from '../components/ChatExtras'
 import { StudioDrawers } from '../components/StudioDrawers'
 import { SpecsCodeDrawers } from '../components/SpecsCodeDrawers'
 import { CODE_PRESETS } from '../lib/code-presets'
@@ -642,8 +642,8 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   const lastError = [...design.messages].reverse().find(m => m.role === 'assistant')?.text
 
   const isBlank = !started && !thinking && !design.messages.some(m => m.role === 'user')
-  const latest = useRef({ send, magicBuild, hasText, aiActive, brief: design.brief })
-  useEffect(() => { latest.current = { send, magicBuild, hasText, aiActive, brief: design.brief } })
+  const latest = useRef({ upload: uploadReference, send, magicBuild, hasText, aiActive, brief: design.brief })
+  useEffect(() => { latest.current = { upload: uploadReference, send, magicBuild, hasText, aiActive, brief: design.brief } })
   const pickPaletteColor = useCallback((color: string) => patch({ color }), [patch])
   const onMagicCard = useCallback(() => latest.current.magicBuild(composerRef.current?.getText() || latest.current.brief), [])
   const onMagicChip = useCallback(() => {
@@ -656,6 +656,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     if (l.aiActive) void l.send(idea)
     else composerRef.current?.setText(idea)
   }, [])
+  const onRefFile = useCallback((file: File) => { void latest.current.upload(file) }, [])
   const onSuggest = useCallback((text: string) => { void latest.current.send(text) }, [])
 
   if (isBlank) return (
@@ -723,18 +724,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
                 onEscapeMagic={escapeMagic}
                 onHasText={setHasText}
               />
-              <input
-                className="visually-hidden"
-                type="file"
-                ref={fileRef}
-                accept="image/png,image/jpeg,image/webp"
-                onChange={e => {
-                  const file = e.target.files?.[0]
-                  if (file) void uploadReference(file)
-                  e.target.value = ''
-                }}
-              />
-              <p className="sx-foot">{aiActive ? <>Enter to send · Shift+Enter for a new line</> : <>AI is offline. <Link to="/admin?tab=settings">Connect a key</Link> or edit with the tools.</>}</p>
+              <ChatFooter aiActive={aiActive} fileRef={fileRef} onFile={onRefFile} />
             </div>
           </aside>
         )}

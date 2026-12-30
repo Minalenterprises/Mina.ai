@@ -1,4 +1,5 @@
-import { memo } from 'react'
+import { memo, type Ref } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUp, Check, PanelLeftClose, WandSparkles } from 'lucide-react'
 import { MinalMark } from './Brand'
 import { SiriOrb } from './SiriGlow'
@@ -128,5 +129,31 @@ export const ThinkingBubble = memo(function ThinkingBubble({ progress, streamTex
       <span className="message-avatar"><MinalMark size={14} /></span>
       <div className="harness-progress" aria-live="polite"><span className="thinking-line"><SiriOrb active size={16} /><span className="shimmer-text">{progress || 'Thinking…'}</span></span>{streamText && <p className="stream-text">{streamText}</p>}</div>
     </div>
+  )
+})
+
+type FooterProps = {
+  aiActive: boolean
+  fileRef: Ref<HTMLInputElement>
+  onFile: (file: File) => void
+}
+
+/** Hidden reference-image input plus the keyboard hint under the composer. Memoized so typing does not re-render it. */
+export const ChatFooter = memo(function ChatFooter({ aiActive, fileRef, onFile }: FooterProps) {
+  return (
+    <>
+      <input
+        className="visually-hidden"
+        type="file"
+        ref={fileRef}
+        accept="image/png,image/jpeg,image/webp"
+        onChange={e => {
+          const file = e.target.files?.[0]
+          if (file) onFile(file)
+          e.target.value = ''
+        }}
+      />
+      <p className="sx-foot">{aiActive ? <>Enter to send · Shift+Enter for a new line</> : <>AI is offline. <Link to="/admin?tab=settings">Connect a key</Link> or edit with the tools.</>}</p>
+    </>
   )
 })
