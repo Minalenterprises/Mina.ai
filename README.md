@@ -73,7 +73,8 @@ Planned work, in rough priority order. Items get checked off as they ship.
   - [x] Preview tags and the bottom actions (Export / Order) moved into their own memoized components
   - [x] Chat header and the thinking bubble moved into their own memoized components (Studio.tsx now ~790 lines)
   - [x] Chat footer (reference-image input and keyboard hint) moved into its own memoized component
-  - [ ] Keep splitting the Studio page into memoized panels (remaining: build overlay handlers, 2D/3D workspace wrapper)
+  - [x] Build overlay (live build screen) is memoized with stable handlers and owns its own refine-input text, so typing there no longer re-renders the Studio page
+  - [ ] Keep splitting the Studio page into memoized panels (remaining: 2D/3D workspace wrapper)
   - [x] Lower the render resolution while orbiting and restore full sharpness when the model is still
   - [x] Load the 75 kB font manifest only when the first font is needed (already lazy)
 - [x] Smooth, instant switching between pages, shapes and projects (no long loading): the Studio and its 3D engine are prefetched while the browser is idle and on link hover, and the page-exit animation is twice as fast
