@@ -352,6 +352,9 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   }
 
   const sendRef = useRef(send)
+  const startBuildRef = useRef<(text: string, agent?: boolean) => void>(() => {})
+  const buildPromptRef = useRef('')
+  const buildAgentRef = useRef(false)
   useEffect(() => { sendRef.current = send })
 
   const magicBuild = (sentence = composerRef.current?.getText() ?? input) => {
@@ -360,6 +363,9 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
   }
   // Stable handlers so the memoized composer does not re-render with the page.
   const submitDraft = useCallback((text: string, mode: 'chat' | 'magic') => { void sendRef.current(text, mode) }, [])
+  const buildSend = useCallback((text: string) => startBuildRef.current(text), [])
+  const buildPreview = useCallback(() => setBuild('off'), [])
+  const buildRetry = useCallback(() => startBuildRef.current(buildPromptRef.current, buildAgentRef.current), [])
   const stopRequest = useCallback(() => requestRef.current?.abort(), [])
   const pickFile = useCallback(() => fileRef.current?.click(), [])
   const magicFromBox = useCallback(() => {
@@ -554,6 +560,7 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     setBuildPrompt(text); setBuildAgent(agent); buildRetried.current = false; setShots([]); setView('3d'); setBuild('building'); buildRef.current = true; sawThinking.current = false
     void send(text, agent ? 'magic' : 'chat')
   }
+  useEffect(() => { startBuildRef.current = startBuild; buildPromptRef.current = buildPrompt; buildAgentRef.current = buildAgent })
 
   // Magic Build started from Home (?magic=1) runs once the studio has opened.
   useEffect(() => {
@@ -674,8 +681,8 @@ function StudioWorkspace({ initialDesign }: { initialDesign: Design }) {
     <div className={`workspace-page realtime-studio sx ${thinking ? 'sx-thinking' : ''} ${build !== 'off' ? 'sx-under' : 'sx-enter'}`}>
       <AnimatePresence>{build !== 'off' && (
         <BuildView key="bv" phase={build} name={design.name === 'Untitled idea' ? 'Untitled project' : design.name} prompt={buildPrompt} progress={progress} tools={activeTools} shots={shots}
-          error={lastError} sceneRef={sceneRef} value={input} onChange={setInput}
-          onSend={text => startBuild(text)} onStop={() => requestRef.current?.abort()} onPreview={() => setBuild('off')} onRetry={() => startBuild(buildPrompt, buildAgent)} />
+          error={lastError} sceneRef={sceneRef}
+          onSend={buildSend} onStop={stopRequest} onPreview={buildPreview} onRetry={buildRetry} />
       )}</AnimatePresence>
       <Header workspace />
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { memo, useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUp, Check, Maximize2, RotateCcw, X } from 'lucide-react'
 import type { ToolActivity } from '../lib/types'
@@ -18,8 +18,6 @@ type Props = {
   shots: Shot[]
   error?: string
   sceneRef: RefObject<HTMLDivElement | null>
-  value: string
-  onChange: (v: string) => void
   onSend: (text: string) => void
   onStop: () => void
   onPreview: () => void
@@ -27,7 +25,9 @@ type Props = {
 }
 
 /** Live build screen: cursor + step feed + a blurred live render that sharpens; ends in a render gallery. */
-export function BuildView({ phase, name, prompt, progress, tools, shots, error, sceneRef, value, onChange, onSend, onStop, onPreview, onRetry }: Props) {
+export const BuildView = memo(function BuildView({ phase, name, prompt, progress, tools, shots, error, sceneRef, onSend, onStop, onPreview, onRetry }: Props) {
+  // The draft lives here so typing never re-renders the whole Studio page.
+  const [value, onChange] = useState('')
   const building = phase === 'building' || phase === 'shooting'
   const [pct, setPct] = useState(0)
   const [lightbox, setLightbox] = useState<Shot | null>(null)
@@ -157,7 +157,7 @@ export function BuildView({ phase, name, prompt, progress, tools, shots, error, 
         )}
       </AnimatePresence>
 
-      <motion.form className="bv-bar" onSubmit={e => { e.preventDefault(); if (!building && value.trim()) onSend(value.trim()) }}
+      <motion.form className="bv-bar" onSubmit={e => { e.preventDefault(); if (!building && value.trim()) { onSend(value.trim()); onChange('') } }}
         initial={{ y: '-34vh', scale: 1.06 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 1.1, ease }}>
         <input value={value} onChange={e => onChange(e.target.value)} placeholder={building ? 'minal is building…' : 'Refine it: “make it navy”, “add a ribbon”…'} disabled={building} aria-label="Refine the design" />
         {building
@@ -172,4 +172,4 @@ export function BuildView({ phase, name, prompt, progress, tools, shots, error, 
       )}</AnimatePresence>
     </motion.div>
   )
-}
+})
