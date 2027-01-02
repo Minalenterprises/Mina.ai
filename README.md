@@ -127,8 +127,9 @@ Planned work, in rough priority order. Items get checked off as they ship.
 - [x] Vintage clocks, rubber ducks, pixel stars, birdhouses and vintage box cameras patterns (library now 309)
 - [x] Retro arcade, wind chimes, vintage keys, paper boats and tiny cacti pots patterns (library now 314)
 - [x] Origami cranes, pressed flowers, vintage lanterns, retro roller skates and mini bonsai patterns (library now 319)
-- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage sailboats, retro bicycles pack 2, wooden toys, vintage umbrellas, tiny planets
-- [ ] Make the origami crane motif more bird-like (taller neck and tail)
+- [x] Vintage sailboats, wooden toys, vintage umbrellas, tiny planets and retro bicycles pack 2 patterns (library now 324)
+- [x] Origami crane motif is more bird-like (taller neck and tail)
+- [ ] Next motif ideas: Japanese cherry koi pack 2, vintage kites pack 2, retro typewriter keys, tiny lighthouses pack 2, vintage hats, paper lanterns
 - [ ] Import textures from free texture websites (CC0 sources such as Poly Haven, ambientCG) with search inside the Studio
 - [ ] Upload your own texture or image and map it on any face
 - [ ] Texture controls: scale, rotate, offset, tint, roughness, metallic
